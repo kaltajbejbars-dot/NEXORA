@@ -1,0 +1,1 @@
+NEXORA is a modern Flask-based e-commerce web application built with Python, Flask, and SQLite. It includes user authentication, product catalog, shopping cart, order management, multiple payment methods, and an admin dashboard. The project demonstrates OOP principles and design patterns such as Factory, Strategy, Observer, Decorator, Singleton, and State.
