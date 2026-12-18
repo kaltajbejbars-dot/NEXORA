@@ -1,0 +1,287 @@
+
+{% extends "base.html" %}
+
+{% block title %}NEXORA — Beyond Shopping{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container hero-grid">
+
+        <div class="hero-content">
+            <div class="eyebrow">
+                <span class="eyebrow-line"></span>
+                THE NEXT GENERATION OF SHOPPING
+            </div>
+
+            <h1>
+                Discover more.
+                <span class="gradient-text">Live better.</span>
+            </h1>
+
+            <p class="hero-description">
+                Explore a carefully selected collection of technology,
+                fashion and everyday essentials. Everything you need,
+                in one premium destination.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="{{ url_for('products') }}" class="btn btn-primary btn-large">
+                    Explore Collection <span>↗</span>
+                </a>
+
+                <a href="#why-nexora" class="btn btn-outline btn-large">
+                    Discover NEXORA
+                </a>
+            </div>
+
+            <div class="hero-proof">
+                <div class="proof-avatars">
+                    <span>N</span>
+                    <span>X</span>
+                    <span>+</span>
+                </div>
+
+                <div>
+                    <strong>One destination.</strong>
+                    <small>Multiple categories. Endless possibilities.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="hero-orbit orbit-one"></div>
+            <div class="hero-orbit orbit-two"></div>
+
+            <div class="hero-image-card">
+                <img
+                    src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1200"
+                    alt="Premium wireless headphones"
+                >
+
+                <div class="hero-image-overlay">
+                    <span class="hero-card-label">EDITOR'S PICK</span>
+                    <h3>Technology meets style.</h3>
+                    <p>Discover the difference.</p>
+                </div>
+            </div>
+
+            <div class="floating-card floating-card-top">
+                <span class="floating-icon">✦</span>
+                <div>
+                    <strong>Premium</strong>
+                    <small>Curated collection</small>
+                </div>
+            </div>
+
+            <div class="floating-card floating-card-bottom">
+                <span class="floating-icon">₸</span>
+                <div>
+                    <strong>Kazakhstan</strong>
+                    <small>Local currency</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="stats-strip">
+    <div class="container stats-grid">
+        <div class="stat-item">
+            <strong>01</strong>
+            <span>One shopping destination</span>
+        </div>
+        <div class="stat-item">
+            <strong>04</strong>
+            <span>Product categories</span>
+        </div>
+        <div class="stat-item">
+            <strong>24/7</strong>
+            <span>Online access</span>
+        </div>
+        <div class="stat-item">
+            <strong>₸</strong>
+            <span>Kazakhstan pricing</span>
+        </div>
+    </div>
+</section>
+
+<section class="section section-categories">
+    <div class="container">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">EXPLORE BY INTEREST</div>
+                <h2>Find your <span class="gradient-text">category.</span></h2>
+                <p>Everything you love, organized in one place.</p>
+            </div>
+
+            <a href="{{ url_for('products') }}" class="text-link">
+                View all products ↗
+            </a>
+        </div>
+
+        <div class="category-grid">
+
+            {% set category_icons = {
+                'Electronics': '⌘',
+                'Fashion': '◇',
+                'Accessories': '✧',
+                'Home & Living': '⌂'
+            } %}
+
+            {% for category in categories %}
+                <a href="{{ url_for('products', category=category.id) }}"
+                   class="category-card">
+
+                    <div class="category-icon">
+                        {{ category_icons.get(category.name, '✦') }}
+                    </div>
+
+                    <div>
+                        <h3>{{ category.name }}</h3>
+                        <p>{{ category.description or 'Explore the collection.' }}</p>
+                    </div>
+
+                    <span class="category-arrow">↗</span>
+                </a>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+<section class="section featured-section">
+    <div class="container">
+
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">HANDPICKED FOR YOU</div>
+                <h2>Featured <span class="gradient-text">products.</span></h2>
+                <p>Discover some of our latest additions.</p>
+            </div>
+
+            <a href="{{ url_for('products') }}" class="btn btn-outline">
+                Explore All ↗
+            </a>
+        </div>
+
+        {% if products %}
+            <div class="product-grid">
+
+                {% for product in products %}
+                    <article class="product-card">
+
+                        <a href="{{ url_for('product_details', product_id=product.id) }}"
+                           class="product-image-wrap">
+
+                            {% if product.image_url %}
+                                <img src="{{ product.image_url }}"
+                                     alt="{{ product.name }}"
+                                     loading="lazy">
+                            {% else %}
+                                <div class="product-placeholder">N</div>
+                            {% endif %}
+
+                            <span class="product-image-tag">NEXORA SELECT</span>
+                            <span class="product-quick-view">View ↗</span>
+                        </a>
+
+                        <div class="product-card-body">
+                            <span class="product-category">
+                                {{ product.category.name }}
+                            </span>
+
+                            <h3>
+                                <a href="{{ url_for('product_details', product_id=product.id) }}">
+                                    {{ product.name }}
+                                </a>
+                            </h3>
+
+                            <div class="product-card-bottom">
+                                <strong class="product-price">
+                                    {{ store.format_price(product.price) }}
+                                </strong>
+
+                                <a href="{{ url_for('product_details', product_id=product.id) }}"
+                                   class="product-add-link"
+                                   aria-label="View {{ product.name }}">
+                                    ↗
+                                </a>
+                            </div>
+                        </div>
+
+                    </article>
+                {% endfor %}
+
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">✦</div>
+                <h3>Our collection is getting ready.</h3>
+                <p>New products will appear here soon.</p>
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<section class="section why-section" id="why-nexora">
+    <div class="container">
+
+        <div class="section-heading centered-heading">
+            <div>
+                <div class="eyebrow">THE NEXORA EXPERIENCE</div>
+                <h2>Shopping, <span class="gradient-text">reimagined.</span></h2>
+                <p>A simpler way to discover and purchase products.</p>
+            </div>
+        </div>
+
+        <div class="benefits-grid">
+
+            <div class="benefit-card">
+                <div class="benefit-icon">✧</div>
+                <h3>Curated Collection</h3>
+                <p>Explore a selected range of products across different categories.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">⌁</div>
+                <h3>Easy Shopping</h3>
+                <p>Browse products, manage your cart and place orders with ease.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">◈</div>
+                <h3>Flexible Payments</h3>
+                <p>Choose from several payment methods available in the checkout demo.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">◎</div>
+                <h3>Personal Dashboard</h3>
+                <p>Keep track of your orders and notifications in one place.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-card">
+            <div class="cta-content">
+                <div class="eyebrow">YOUR NEXT DISCOVERY STARTS HERE</div>
+                <h2>Make every choice <span class="gradient-text">count.</span></h2>
+                <p>Explore the NEXORA collection and find something exceptional.</p>
+                <a href="{{ url_for('products') }}" class="btn btn-primary btn-large">
+                    Start Exploring ↗
+                </a>
+            </div>
+            <div class="cta-decoration">N.</div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

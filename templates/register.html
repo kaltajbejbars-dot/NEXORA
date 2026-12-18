@@ -1,0 +1,130 @@
+
+{% extends "base.html" %}
+
+{% block title %}Create Account — NEXORA{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+    <div class="auth-decoration auth-decoration-one"></div>
+    <div class="auth-decoration auth-decoration-two"></div>
+
+    <div class="container auth-container">
+
+        <div class="auth-visual">
+            <div class="auth-visual-content">
+                <div class="eyebrow">JOIN THE EXPERIENCE</div>
+                <h1>Discover a<br><span class="gradient-text">new standard.</span></h1>
+
+                <p>
+                    Create your NEXORA account and get access to
+                    your personal dashboard, shopping cart and order history.
+                </p>
+
+                <div class="auth-visual-badge">
+                    <span>✧</span>
+                    <div>
+                        <strong>Start your journey.</strong>
+                        <small>A better shopping experience awaits.</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="auth-watermark">N.</div>
+        </div>
+
+        <div class="auth-form-panel">
+
+            <div class="auth-form-header">
+                <span class="auth-mini-label">CREATE YOUR ACCOUNT</span>
+                <h2>Join <span class="gradient-text">NEXORA.</span></h2>
+                <p>Fill in the details below to get started.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}"
+                  class="auth-form">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="username">Full name / Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        minlength="2"
+                        maxlength="80"
+                        placeholder="Your name"
+                        value="{{ request.form.get('username', '') }}"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        maxlength="150"
+                        placeholder="you@example.com"
+                        value="{{ request.form.get('email', '') }}"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone number <span class="optional-label">Optional</span></label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="+7 700 000 00 00"
+                        value="{{ request.form.get('phone', '') }}"
+                        autocomplete="tel"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        minlength="8"
+                        placeholder="At least 8 characters"
+                        autocomplete="new-password"
+                        required
+                    >
+                    <small class="input-hint">
+                        Use at least 8 characters.
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block btn-large">
+                    Create Account ↗
+                </button>
+
+            </form>
+
+            <div class="auth-divider">
+                <span>ALREADY HAVE AN ACCOUNT?</span>
+            </div>
+
+            <a href="{{ url_for('login') }}" class="btn btn-outline btn-block">
+                Sign In
+            </a>
+
+            <p class="auth-legal">
+                New accounts are created with standard user permissions.
+            </p>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

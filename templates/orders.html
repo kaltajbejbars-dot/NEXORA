@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders — NEXORA{% endblock %}
+
+{% block content %}
+
+<section class="page-hero compact-page-hero">
+    <div class="container">
+        <div class="eyebrow">YOUR PURCHASES</div>
+        <h1>Order <span class="gradient-text">history.</span></h1>
+        <p>All your purchases and their current status.</p>
+    </div>
+</section>
+
+<section class="section orders-section">
+    <div class="container">
+
+        {% if orders %}
+
+            <div class="orders-list">
+
+                {% for order in orders %}
+
+                    <article class="order-card">
+
+                        <div class="order-card-header">
+
+                            <div class="order-card-reference">
+                                <span>ORDER REFERENCE</span>
+                                <h2>#{{ order.id }}</h2>
+                                <small>
+                                    {{ order.created_at.strftime('%d %B %Y, %H:%M') }}
+                                </small>
+                            </div>
+
+                            <span class="status-badge status-{{ order.status }}">
+                                {{ order.status|title }}
+                            </span>
+
+                        </div>
+
+                        <div class="order-card-products">
+
+                            {% for item in order.items %}
+
+                                <div class="order-product-line">
+
+                                    <div>
+                                        <strong>{{ item.product_name }}</strong>
+                                        <small>Quantity: {{ item.quantity }}</small>
+                                    </div>
+
+                                    <strong>
+                                        {{ store.format_price(item.subtotal) }}
+                                    </strong>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="order-card-footer">
+
+                            <div class="order-payment-info">
+                                {% if order.payment %}
+                                    <span>Payment method: {{ order.payment.method|upper }}</span>
+                                    <span>Payment: {{ order.payment.status|title }}</span>
+                                {% else %}
+                                    <span>Payment information unavailable</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="order-total-info">
+                                <span>Order total</span>
+                                <strong>{{ store.format_price(order.total_amount) }}</strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <div class="empty-state-icon">▤</div>
+                <h2>Your order history is empty.</h2>
+                <p>When you place an order, it will appear here.</p>
+
+                <a href="{{ url_for('products') }}" class="btn btn-primary btn-large">
+                    Explore Products ↗
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

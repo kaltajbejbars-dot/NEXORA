@@ -1,0 +1,590 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Control Center — NEXORA{% endblock %}
+
+{% block content %}
+
+<section class="admin-hero">
+    <div class="container admin-hero-inner">
+
+        <div>
+            <div class="admin-eyebrow">
+                <span class="admin-dot"></span>
+                NEXORA MANAGEMENT SYSTEM
+            </div>
+
+            <h1>Control <span class="gradient-text">center.</span></h1>
+
+            <p>
+                Manage your store, products, customers and orders
+                from one centralized dashboard.
+            </p>
+        </div>
+
+        <div class="admin-identity">
+            <div class="admin-shield">✦</div>
+            <div>
+                <strong>Administrator</strong>
+                <small>AUTHORIZED ACCESS</small>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section admin-section">
+    <div class="container">
+
+        <!-- STATISTICS -->
+
+        <div class="admin-stats-grid">
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <span>Total Revenue</span>
+                    <span class="admin-stat-icon">₸</span>
+                </div>
+                <strong>{{ store.format_price(revenue) }}</strong>
+                <small>Successful demo payments</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <span>Customers</span>
+                    <span class="admin-stat-icon">◎</span>
+                </div>
+                <strong>{{ total_users }}</strong>
+                <small>Registered accounts</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <span>Active Products</span>
+                    <span class="admin-stat-icon">◇</span>
+                </div>
+                <strong>{{ total_products }}</strong>
+                <small>Products in catalog</small>
+            </div>
+
+            <div class="admin-stat-card">
+                <div class="admin-stat-top">
+                    <span>Total Orders</span>
+                    <span class="admin-stat-icon">▤</span>
+                </div>
+                <strong>{{ total_orders }}</strong>
+                <small>All customer orders</small>
+            </div>
+
+        </div>
+
+        <!-- ADD PRODUCT -->
+
+        <div class="admin-panel add-product-panel" id="add-product">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <div class="eyebrow">INVENTORY MANAGEMENT</div>
+                    <h2>Add a new product</h2>
+                    <p>Create a product and publish it in your store catalog.</p>
+                </div>
+
+                <span class="admin-panel-icon">＋</span>
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('admin_add_product') }}"
+                  enctype="multipart/form-data"
+                  class="admin-product-form">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="admin-form-grid">
+
+                    <div class="form-group">
+                        <label for="product-name">Product name</label>
+                        <input
+                            type="text"
+                            id="product-name"
+                            name="name"
+                            minlength="2"
+                            maxlength="150"
+                            placeholder="e.g. Premium Wireless Headphones"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-category">Category</label>
+
+                        <select id="product-category"
+                                name="category_id"
+                                required>
+
+                            <option value="">Choose a category</option>
+
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-price">Price (₸)</label>
+                        <input
+                            type="number"
+                            id="product-price"
+                            name="price"
+                            min="0"
+                            step="1"
+                            placeholder="45990"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-stock">Stock quantity</label>
+                        <input
+                            type="number"
+                            id="product-stock"
+                            name="stock"
+                            min="0"
+                            step="1"
+                            placeholder="25"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="product-description">Description</label>
+                        <textarea
+                            id="product-description"
+                            name="description"
+                            rows="4"
+                            placeholder="Describe the product..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="product-image">Upload product image</label>
+
+                        <div class="file-upload-box">
+                            <input
+                                type="file"
+                                id="product-image"
+                                name="image"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            >
+
+                            <span class="file-upload-icon">↥</span>
+
+                            <strong>Choose a product image</strong>
+                            <small>PNG, JPG or WEBP · Maximum 5 MB</small>
+
+                            <span class="file-name" id="productFileName">
+                                No file selected
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="product-image-url">
+                            Or use an image URL
+                        </label>
+
+                        <input
+                            type="url"
+                            id="product-image-url"
+                            name="image_url"
+                            placeholder="https://example.com/product-image.jpg"
+                        >
+                        <small class="input-hint">
+                            If a file is uploaded, it takes priority over this URL.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="reset" class="btn btn-outline">
+                        Clear Form
+                    </button>
+
+                    <button type="submit" class="btn btn-primary btn-large">
+                        Publish Product ↗
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- PRODUCT MANAGEMENT -->
+
+        <div class="admin-panel">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <div class="eyebrow">STORE INVENTORY</div>
+                    <h2>Manage products</h2>
+                    <p>Edit product information or remove products from the catalog.</p>
+                </div>
+
+                <span class="admin-count">{{ products|length }} ITEMS</span>
+            </div>
+
+            {% if products %}
+
+                <div class="admin-product-list">
+
+                    {% for product in products %}
+
+                        <article class="admin-product-row">
+
+                            <div class="admin-product-preview">
+                                {% if product.image_url %}
+                                    <img src="{{ product.image_url }}"
+                                         alt="{{ product.name }}"
+                                         loading="lazy">
+                                {% else %}
+                                    <span>N</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="admin-product-main">
+                                <strong>{{ product.name }}</strong>
+                                <span>{{ product.category.name }}</span>
+                                <small>
+                                    {{ store.format_price(product.price) }}
+                                    · Stock: {{ product.stock }}
+                                </small>
+
+                                {% if not product.is_active %}
+                                    <span class="status-badge status-cancelled">
+                                        Hidden
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="admin-product-actions">
+
+                                <details class="edit-product-details">
+                                    <summary class="btn btn-outline btn-small">
+                                        Edit
+                                    </summary>
+
+                                    <div class="edit-product-box">
+
+                                        <form method="POST"
+                                              action="{{ url_for('admin_edit_product', product_id=product.id) }}"
+                                              enctype="multipart/form-data">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <div class="form-group">
+                                                <label>Product name</label>
+                                                <input
+                                                    type="text"
+                                                    name="name"
+                                                    value="{{ product.name }}"
+                                                    minlength="2"
+                                                    maxlength="150"
+                                                    required
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Category</label>
+                                                <select name="category_id" required>
+                                                    {% for category in categories %}
+                                                        <option
+                                                            value="{{ category.id }}"
+                                                            {% if product.category_id == category.id %}selected{% endif %}
+                                                        >
+                                                            {{ category.name }}
+                                                        </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Price (₸)</label>
+                                                <input
+                                                    type="number"
+                                                    name="price"
+                                                    min="0"
+                                                    value="{{ product.price }}"
+                                                    required
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Stock</label>
+                                                <input
+                                                    type="number"
+                                                    name="stock"
+                                                    min="0"
+                                                    value="{{ product.stock }}"
+                                                    required
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Description</label>
+                                                <textarea
+                                                    name="description"
+                                                    rows="3"
+                                                >{{ product.description }}</textarea>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Replace image</label>
+                                                <input
+                                                    type="file"
+                                                    name="image"
+                                                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                                >
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Or change image URL</label>
+                                                <input
+                                                    type="url"
+                                                    name="image_url"
+                                                    placeholder="https://..."
+                                                >
+                                            </div>
+
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-block">
+                                                Save Changes
+                                            </button>
+
+                                        </form>
+                                    </div>
+                                </details>
+
+                                {% if product.is_active %}
+                                    <form method="POST"
+                                          action="{{ url_for('admin_delete_product', product_id=product.id) }}"
+                                          data-confirm="Hide this product from the store catalog?">
+
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-small">
+                                            Remove
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No products available.</h3>
+                    <p>Add your first product using the form above.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- ORDER MANAGEMENT -->
+
+        <div class="admin-panel">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <div class="eyebrow">ORDER OPERATIONS</div>
+                    <h2>Recent orders</h2>
+                    <p>Review customer purchases and manage their statuses.</p>
+                </div>
+
+                <span class="admin-count">{{ recent_orders|length }} RECENT</span>
+            </div>
+
+            {% if recent_orders %}
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Update</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for order in recent_orders %}
+
+                                <tr>
+
+                                    <td>
+                                        <strong>#{{ order.id }}</strong>
+                                        <small>
+                                            {{ order.created_at.strftime('%d %b %Y') }}
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <strong>{{ order.user.username }}</strong>
+                                        <small>{{ order.user.email }}</small>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            {{ store.format_price(order.total_amount) }}
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        {% if order.payment %}
+                                            {{ order.payment.method|upper }}
+                                            <small>{{ order.payment.status|title }}</small>
+                                        {% else %}
+                                            <span class="muted-text">No payment</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <span class="status-badge status-{{ order.status }}">
+                                            {{ order.status|title }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ url_for('admin_update_order', order_id=order.id) }}"
+                                              class="admin-status-form">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <select name="status" aria-label="New order status">
+                                                {% for status in ['pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled'] %}
+                                                    <option
+                                                        value="{{ status }}"
+                                                        {% if order.status == status %}selected{% endif %}
+                                                    >
+                                                        {{ status|title }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-small">
+                                                Save
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <h3>No orders yet.</h3>
+                    <p>Customer orders will appear here.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- CUSTOMER MANAGEMENT -->
+
+        <div class="admin-panel">
+
+            <div class="admin-panel-heading">
+                <div>
+                    <div class="eyebrow">CUSTOMER DIRECTORY</div>
+                    <h2>Registered users</h2>
+                    <p>Review registered accounts and their access roles.</p>
+                </div>
+
+                <span class="admin-count">{{ total_users }} USERS</span>
+            </div>
+
+            {% if users %}
+
+                <div class="admin-user-list">
+
+                    {% for user in users %}
+
+                        <div class="admin-user-row">
+
+                            <div class="admin-user-avatar">
+                                {{ user.username[0]|upper }}
+                            </div>
+
+                            <div class="admin-user-info">
+                                <strong>{{ user.username }}</strong>
+                                <span>{{ user.email }}</span>
+                            </div>
+
+                            <span class="role-badge {% if user.is_admin %}role-admin{% else %}role-user{% endif %}">
+                                {{ user.role|upper }}
+                            </span>
+
+                            <small>
+                                {{ user.created_at.strftime('%d %b %Y') }}
+                            </small>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <p>No registered users.</p>
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <div class="admin-security-note">
+            <span>◈</span>
+            <p>
+                <strong>Administrator access is protected.</strong>
+                Only accounts with the server-side admin role can access
+                this management area. Public registration creates standard
+                user accounts only.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

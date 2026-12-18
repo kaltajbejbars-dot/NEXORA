@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — NEXORA{% endblock %}
+
+{% block content %}
+
+<section class="page-hero compact-page-hero">
+    <div class="container">
+        <div class="eyebrow">YOUR SELECTION</div>
+        <h1>Shopping <span class="gradient-text">cart.</span></h1>
+        <p>Review your items before moving to checkout.</p>
+    </div>
+</section>
+
+<section class="section cart-section">
+    <div class="container">
+
+        {% if items %}
+
+            <div class="cart-layout">
+
+                <div class="cart-items-panel">
+
+                    <div class="cart-panel-heading">
+                        <h2>Your items</h2>
+                        <span>{{ items|length }} product line(s)</span>
+                    </div>
+
+                    {% for item in items %}
+
+                        <article class="cart-item">
+
+                            <a href="{{ url_for('product_details', product_id=item.product.id) }}"
+                               class="cart-item-image">
+
+                                {% if item.product.image_url %}
+                                    <img src="{{ item.product.image_url }}"
+                                         alt="{{ item.product.name }}">
+                                {% else %}
+                                    <div class="product-placeholder">N</div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="cart-item-info">
+
+                                <span class="product-category">
+                                    {{ item.product.category.name }}
+                                </span>
+
+                                <h3>
+                                    <a href="{{ url_for('product_details', product_id=item.product.id) }}">
+                                        {{ item.product.name }}
+                                    </a>
+                                </h3>
+
+                                <strong class="cart-item-price">
+                                    {{ store.format_price(item.product.price) }}
+                                </strong>
+
+                                <div class="cart-item-actions">
+
+                                    <form method="POST"
+                                          action="{{ url_for('cart_update', item_id=item.id) }}"
+                                          class="quantity-form">
+
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <input
+                                            type="number"
+                                            name="quantity"
+                                            min="1"
+                                            max="{{ item.product.stock }}"
+                                            value="{{ item.quantity }}"
+                                            aria-label="Quantity"
+                                        >
+
+                                        <button type="submit" class="btn btn-outline btn-small">
+                                            Update
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('cart_remove', item_id=item.id) }}"
+                                          data-confirm="Remove this product from your cart?">
+
+                                        <input type="hidden" name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit" class="remove-link">
+                                            Remove
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </div>
+
+                            <div class="cart-item-total">
+                                {{ store.format_price(item.subtotal) }}
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                    <a href="{{ url_for('products') }}" class="continue-shopping">
+                        ← Continue shopping
+                    </a>
+
+                </div>
+
+                <aside class="cart-summary">
+
+                    <div class="summary-header">
+                        <span>ORDER SUMMARY</span>
+                        <span class="summary-symbol">✦</span>
+                    </div>
+
+                    <h2>Summary</h2>
+
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong>{{ store.format_price(subtotal) }}</strong>
+                    </div>
+
+                    <div class="summary-row">
+                        <span>Shipping</span>
+
+                        <strong>
+                            {% if shipping == 0 %}
+                                FREE
+                            {% else %}
+                                {{ store.format_price(shipping) }}
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="summary-note">
+                        {% if shipping == 0 %}
+                            You've unlocked free shipping.
+                        {% else %}
+                            Free shipping on orders over
+                            {{ store.format_price(store.free_shipping_limit) }}.
+                        {% endif %}
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <strong>{{ store.format_price(total) }}</strong>
+                    </div>
+
+                    <a href="{{ url_for('checkout') }}"
+                       class="btn btn-primary btn-block btn-large">
+                        Proceed to Checkout ↗
+                    </a>
+
+                    <div class="payment-trust">
+                        <span>◈</span>
+                        Secure demo checkout
+                    </div>
+
+                </aside>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state cart-empty-state">
+                <div class="empty-state-icon">▱</div>
+                <h2>Your cart is waiting.</h2>
+                <p>You haven't added anything to your cart yet.</p>
+
+                <a href="{{ url_for('products') }}" class="btn btn-primary btn-large">
+                    Discover Products ↗
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

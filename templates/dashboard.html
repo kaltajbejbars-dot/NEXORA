@@ -1,0 +1,213 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Dashboard — NEXORA{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-hero">
+    <div class="container dashboard-hero-inner">
+
+        <div>
+            <div class="eyebrow">PERSONAL SPACE</div>
+            <h1>Welcome back, <span class="gradient-text">{{ user.username }}.</span></h1>
+            <p>Manage your shopping experience from one place.</p>
+        </div>
+
+        <div class="dashboard-profile-card">
+            <div class="dashboard-avatar">
+                {{ user.username[0]|upper }}
+            </div>
+
+            <div>
+                <strong>{{ user.username }}</strong>
+                <span>{{ user.email }}</span>
+                <small>STANDARD CUSTOMER</small>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="section dashboard-section">
+    <div class="container">
+
+        <div class="dashboard-stats-grid">
+
+            <div class="dashboard-stat-card">
+                <span class="dashboard-stat-icon">▤</span>
+                <span class="dashboard-stat-label">Total Orders</span>
+                <strong>{{ orders|length }}</strong>
+                <small>Recent orders displayed below</small>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <span class="dashboard-stat-icon">◈</span>
+                <span class="dashboard-stat-label">Account Status</span>
+                <strong class="stat-text-value">Active</strong>
+                <small>Your account is ready to use</small>
+            </div>
+
+            <div class="dashboard-stat-card">
+                <span class="dashboard-stat-icon">◎</span>
+                <span class="dashboard-stat-label">Notifications</span>
+                <strong>{{ notifications|length }}</strong>
+                <small>Latest account updates</small>
+            </div>
+
+        </div>
+
+        <div class="dashboard-content-grid">
+
+            <div class="dashboard-main-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <div class="eyebrow">PURCHASE HISTORY</div>
+                        <h2>Recent orders</h2>
+                    </div>
+
+                    <a href="{{ url_for('orders') }}" class="text-link">
+                        View all ↗
+                    </a>
+                </div>
+
+                {% if orders %}
+
+                    <div class="dashboard-order-list">
+
+                        {% for order in orders %}
+
+                            <div class="dashboard-order-item">
+
+                                <div class="order-reference">
+                                    <span>ORDER</span>
+                                    <strong>#{{ order.id }}</strong>
+                                </div>
+
+                                <div class="order-details">
+                                    <strong>{{ store.format_price(order.total_amount) }}</strong>
+                                    <small>
+                                        {{ order.created_at.strftime('%d %b %Y') }}
+                                    </small>
+                                </div>
+
+                                <span class="status-badge status-{{ order.status }}">
+                                    {{ order.status|title }}
+                                </span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-state compact-empty-state">
+                        <div class="empty-state-icon">▤</div>
+                        <h3>No orders yet.</h3>
+                        <p>Your purchases will appear here.</p>
+                        <a href="{{ url_for('products') }}" class="btn btn-primary">
+                            Explore Products
+                        </a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <aside class="dashboard-side-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <div class="eyebrow">LATEST UPDATES</div>
+                        <h2>Notifications</h2>
+                    </div>
+                </div>
+
+                {% if notifications %}
+
+                    <div class="notification-list">
+
+                        {% for notification in notifications %}
+
+                            <div class="notification-item {% if not notification.is_read %}notification-unread{% endif %}">
+
+                                <span class="notification-icon">✦</span>
+
+                                <div class="notification-content">
+                                    <p>{{ notification.message }}</p>
+                                    <small>
+                                        {{ notification.created_at.strftime('%d %b %Y, %H:%M') }}
+                                    </small>
+
+                                    {% if not notification.is_read %}
+                                        <form method="POST"
+                                              action="{{ url_for('notification_read', notification_id=notification.id) }}">
+
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit" class="text-link">
+                                                Mark as read
+                                            </button>
+
+                                        </form>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-notifications">
+                        <span>◎</span>
+                        <p>No notifications yet.</p>
+                    </div>
+
+                {% endif %}
+
+            </aside>
+
+        </div>
+
+        <div class="dashboard-quick-actions">
+
+            <a href="{{ url_for('products') }}" class="quick-action-card">
+                <span>⌕</span>
+                <div>
+                    <strong>Explore Products</strong>
+                    <small>Discover the collection</small>
+                </div>
+                <span class="quick-arrow">↗</span>
+            </a>
+
+            <a href="{{ url_for('cart') }}" class="quick-action-card">
+                <span>▱</span>
+                <div>
+                    <strong>Shopping Cart</strong>
+                    <small>Review your selection</small>
+                </div>
+                <span class="quick-arrow">↗</span>
+            </a>
+
+            <a href="{{ url_for('orders') }}" class="quick-action-card">
+                <span>▤</span>
+                <div>
+                    <strong>Order History</strong>
+                    <small>Track your purchases</small>
+                </div>
+                <span class="quick-arrow">↗</span>
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
